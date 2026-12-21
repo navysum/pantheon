@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 332" role="img" aria-label="Memory needed by two AI models on a 16 GB Mac. The failure: voice 9.5 GB plus language model 9.3 GB; Now, speaking: voice 4.5 GB; Now, thinking: language model 9.3 GB.">
+<style>
+text{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;fill:#191919}.dim{fill:#666}.bg{fill:#fff}.voice{fill:#257de0}.model{fill:#f47230}.axis{stroke:#d9d9d9}.limit{stroke:#666;stroke-width:1.5;stroke-dasharray:6 4}
+@media (prefers-color-scheme:dark){text{fill:#efefef}.dim{fill:#9c9c9c}.bg{fill:#191919}.voice{fill:#338ced}.model{fill:#e76624}.axis{stroke:#3a3a3a}.limit{stroke:#9c9c9c}}
+</style>
+<rect class="bg" width="760" height="332" rx="8"/>
+<text x="24" y="34" font-size="17" font-weight="600">Two AI models on a 16 GB Mac, before and after</text>
+<rect class="voice" x="24" y="52" width="12" height="12" rx="2"/><text x="42" y="63" font-size="13">Voice</text>
+<rect class="model" x="96" y="52" width="12" height="12" rx="2"/><text x="114" y="63" font-size="13">Language model</text>
+<line class="axis" x1="190" y1="92" x2="190" y2="282"/>
+<text class="dim" x="190" y="302" font-size="12" text-anchor="middle">0</text>
+<line class="axis" x1="320" y1="92" x2="320" y2="282"/>
+<text class="dim" x="320" y="302" font-size="12" text-anchor="middle">5</text>
+<line class="axis" x1="450" y1="92" x2="450" y2="282"/>
+<text class="dim" x="450" y="302" font-size="12" text-anchor="middle">10</text>
+<line class="axis" x1="580" y1="92" x2="580" y2="282"/>
+<text class="dim" x="580" y="302" font-size="12" text-anchor="middle">15 GB</text>
+<text x="24" y="115" font-size="14" font-weight="600">The failure</text>
+<text class="dim" x="24" y="132" font-size="12">both loaded at once</text>
+<path class="voice" d="M190.0 104h245.0v24H190.0z"/>
+<path class="model" d="M437.0 104h237.8a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4H437.0z"/>
+<text x="686.8" y="121" font-size="14" font-weight="600">18.8</text>
+<text x="24" y="177" font-size="14" font-weight="600">Now, speaking</text>
+<text class="dim" x="24" y="194" font-size="12">the model is put away</text>
+<path class="voice" d="M190.0 166h113.0a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4H190.0z"/>
+<text x="315.0" y="183" font-size="14" font-weight="600">4.5</text>
+<text x="24" y="239" font-size="14" font-weight="600">Now, thinking</text>
+<text class="dim" x="24" y="256" font-size="12">the voice is put away</text>
+<path class="model" d="M190.0 228h237.8a4 4 0 0 1 4 4v16a4 4 0 0 1 -4 4H190.0z"/>
+<text x="439.8" y="245" font-size="14" font-weight="600">9.3</text>
+<line class="limit" x1="606" y1="86" x2="606" y2="282"/>
+<text class="dim" x="606" y="80" font-size="12" text-anchor="middle">All the memory there is: 16 GB</text>
+</svg>

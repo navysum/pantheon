@@ -1,0 +1,9 @@
+{
+  "source": "Measured on 21 December 2026: macOS memory reports for the failure, process footprint of the voice after the change. The language model is the same one, so its size has not changed; it now has the memory to itself.",
+  "limit_gb": 16,
+  "rows": [
+    {"label": "The failure", "note": "both loaded at once", "voice": 9.5, "model": 9.3},
+    {"label": "Now, speaking", "note": "the model is put away", "voice": 4.5, "model": 0},
+    {"label": "Now, thinking", "note": "the voice is put away", "voice": 0, "model": 9.3}
+  ]
+}
