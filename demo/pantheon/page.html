@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pantheon demo</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><text y='13' font-size='13'>🏛️</text></svg>">
+<style>
+:root{--bg:#0d1117;--panel:#141b24;--card:#1b2430;--line:#2a3543;--ink:#e8eef5;--dim:#9fb0c3;--accent:#e6b85c;--good:#5fd39a;--ask:#f0b04f;--bad:#f27d72}
+@media (prefers-color-scheme:light){:root{--bg:#f6f4ef;--panel:#fff;--card:#f3efe6;--line:#ddd6c8;--ink:#1d2630;--dim:#5a6775;--accent:#8a5a00;--good:#0c7a4b;--ask:#8f5b00;--bad:#b3312a}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;height:100dvh;display:grid;grid-template-columns:270px minmax(0,1fr) 290px}
+aside{background:var(--panel);padding:20px 16px;overflow:auto}
+aside:first-of-type{border-right:1px solid var(--line)} aside:last-of-type{border-left:1px solid var(--line)}
+h1{font-size:19px;margin:0 0 2px;letter-spacing:-.01em} h2{font-size:13px;margin:22px 0 8px;color:var(--dim);font-weight:600}
+p.small,.small{color:var(--dim);font-size:13px;margin:0}
+.agent{display:flex;gap:10px;padding:7px 8px;border-radius:9px;align-items:flex-start;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.agent:hover,.example:hover{background:var(--card)} .agent b{display:block;font-weight:600;line-height:1.3} .agent.on{background:var(--card)} .agent.on b{color:var(--accent)}
+main{display:flex;flex-direction:column;min-width:0}
+#chat{flex:1;overflow:auto;padding:26px clamp(16px,4vw,48px)}
+.row{max-width:720px;margin:0 auto 18px}
+.you{background:var(--accent);color:#17120a;border-radius:16px 16px 4px 16px;padding:9px 14px;width:fit-content;max-width:85%;margin-left:auto}
+@media (prefers-color-scheme:light){.you{color:#fff}}
+.who{font-weight:600;margin-bottom:4px;display:flex;gap:8px;align-items:baseline} .who span{font-weight:400;color:var(--dim);font-size:13px}
+.text{white-space:pre-line} .text:empty::before{content:"Thinking…";color:var(--dim)} .card.open+.text:empty{display:none}
+.step{display:grid;grid-template-columns:62px 1fr;gap:8px;font-size:13px;padding:5px 0;border-top:1px solid var(--line)} .steps{margin:6px 0 8px;border-bottom:1px solid var(--line)} .steps:empty{display:none}
+.step em{color:var(--dim);font-style:normal} .tag{font-weight:600} .allow{color:var(--good)} .ask{color:var(--ask)} .refuse,.refused{color:var(--bad)} .fallback{color:var(--ask)}
+.card{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 16px;margin:10px 0 12px} .card.open{border-color:var(--ask)} .card code{display:block;margin:6px 0 4px;font:14px/1.45 ui-monospace,Menlo,monospace;overflow-wrap:anywhere}
+.card div{display:flex;gap:8px;margin-top:12px}
+button.act{border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:9px;padding:7px 16px;font:inherit;cursor:pointer} button.yes{background:var(--ask);border-color:var(--ask);color:#17120a;font-weight:600}
+@media (prefers-color-scheme:light){button.yes{color:#fff}}
+form{display:flex;gap:10px;padding:14px clamp(16px,4vw,48px) 20px;border-top:1px solid var(--line)}
+input[type=text]{flex:1;min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:11px;color:var(--ink);font:inherit;padding:10px 14px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.example{display:block;width:100%;text-align:left;border:0;background:none;color:inherit;font:inherit;padding:7px 8px;border-radius:9px;cursor:pointer} .example span{display:block;color:var(--dim);font-size:13px}
+label.switch{display:flex;justify-content:space-between;gap:12px;padding:7px 8px;align-items:center;cursor:pointer} label.switch input{width:18px;height:18px;accent-color:var(--good)}
+@media (max-width:1020px){body{grid-template-columns:minmax(0,1fr) 270px}aside:first-of-type{display:none}}
+@media (max-width:700px){body{display:flex;flex-direction:column;height:auto;min-height:100dvh}aside:last-of-type{order:-1;border:0;border-bottom:1px solid var(--line)}#chat{overflow:visible}#examples{display:flex;overflow-x:auto;gap:6px}#examples .example{flex:0 0 190px;background:var(--card)}form{position:sticky;bottom:0;background:var(--bg)}}
+</style>
+<aside aria-label="The team"><h1>Pantheon</h1><p class="small">A model of my agent platform. Scripted models, invented data.</p><h2>The team</h2><div id="team"></div></aside>
+<main><div id="chat" aria-live="polite"></div><form id="form"><input id="text" type="text" autocomplete="off" aria-label="Message" placeholder="Ask Atlas, or name someone: @midas"><button class="act yes">Send</button></form></main>
+<aside aria-label="Try it"><h2 style="margin-top:0">Try</h2><div id="examples"></div><h2>Break something</h2><div id="switches"></div></aside>
+<script>
+const $=id=>document.getElementById(id),el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e}
+const post=(path,body)=>fetch(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})
+const send=text=>post("/api/send",{text,client_id:crypto.randomUUID()})
+let team={},open={}
+const add=node=>{const row=el("div","row");row.append(node);$("chat").append(row);row.scrollIntoView({block:"end"});return row}
+const sentence=t=>t[0].toUpperCase()+t.slice(1)+(/[.?!]$/.test(t)?"":".")
+const step=(id,cls,tag,words,why)=>{const s=el("div","step"),body=el("div",null,words);if(why)body.append(" ",el("em",null,sentence(why)));s.append(el("span","tag "+cls,tag),body);open[id]?.steps.append(s)}
+const show={
+ message:e=>add(el("div","you",e.text)),
+ start:e=>{const box=el("div"),who=el("div","who",team[e.who].emoji+" "+team[e.who].name),model=el("span");who.append(model);const steps=el("div","steps"),text=el("div","text");box.append(who,steps,text);add(box);open[e.id]={steps,text,model};document.querySelectorAll(".agent").forEach(a=>a.classList.toggle("on",a.dataset.id===e.who))},
+ fallback:e=>step(e.id,"fallback","model",e.down+" is down"+(e.then?", trying "+e.then:"")),
+ step:e=>step(e.id,e.decision,e.decision==="ask"?"asks you":e.decision==="allow"?"allowed":"refused",sentence(e.words),e.why),
+ refused:e=>step(e.id,"refused","blocked",e.why),
+ approval:e=>{const c=el("div","card open"),b=el("div");c.append(el("b",null,"Allow this?"),el("code",null,e.words),el("p","small",sentence(e.why)));for(const[yes,label]of[[false,"Refuse"],[true,"Allow"]]){const k=el("button","act",label);k.onclick=()=>post("/api/decide",{id:e.id,yes});b.append(k)}c.append(b);c.id="ask"+e.id;open[e.answer].text.before(c);c.scrollIntoView({block:"nearest"})},
+ decided:e=>{const c=$("ask"+e.id);if(!c)return;c.classList.remove("open");c.lastChild.replaceWith(el("p","small",e.yes?"You allowed it.":"Not allowed."))},
+ done:e=>{const o=open[e.id];if(!o)return;o.text.textContent=e.text.replaceAll("**","");o.model.textContent=e.model?"answered by the "+e.model+" model":"no model available";o.text.scrollIntoView({block:"end"});document.querySelectorAll(".agent.on").forEach(a=>a.classList.remove("on"))},
+ waiting:e=>add(el("p","small",e.why)),
+ paused:e=>add(el("p","small",e.why))}
+fetch("/api/setup").then(r=>r.json()).then(s=>{
+ for(const a of s.agents){team[a.id]=a;const b=el("button","agent"),t=el("span");b.dataset.id=a.id;b.type="button";t.append(el("b",null,a.name),el("span","small",a.job));b.append(el("span",null,a.emoji),t);b.onclick=()=>{$("text").value="@"+a.id+" ";$("text").focus()};$("team").append(b)}
+ for(const[title,text]of s.examples){const b=el("button","example",title);b.type="button";b.append(el("span",null,text));b.onclick=()=>send(text);$("examples").append(b)}
+ const flip=(name,label,on)=>{const l=el("label","switch"),i=el("input");i.type="checkbox";i.checked=on;i.onchange=()=>post("/api/switch",{name,on:i.checked});l.append(el("span",null,label),i);$("switches").append(l)}
+ flip("primary","Main model (cloud)",s.models.primary.up);flip("cloud","Backup model (cloud)",s.models.cloud.up);flip("local","Local model",s.models.local.up);flip("attended","Somebody is there to approve",s.attended)
+ new EventSource("/api/events").onmessage=m=>{const e=JSON.parse(m.data);if(e.seq===1){$("chat").replaceChildren();open={}}show[e.kind]?.(e)}})
+$("form").onsubmit=e=>{e.preventDefault();const t=$("text").value.trim();if(t){send(t);$("text").value=""}}
+</script>
+</html>
