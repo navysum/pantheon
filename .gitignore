@@ -1,0 +1,6 @@
+# tool state and caches, never part of the repo
+.omc/
+__pycache__/
+*.pyc
+.DS_Store
+.impeccable/
