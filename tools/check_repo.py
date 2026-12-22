@@ -10,6 +10,7 @@ import argparse
 import re
 import subprocess
 import sys
+from functools import lru_cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -31,21 +32,26 @@ def tracked():
 
 
 def private(files, words):
+    patterns = [(what, re.compile(pattern)) for what, pattern in PATTERNS.items()]
+    listed = [(f"word {i} of the private list", re.compile(r"(?<!\w)" + re.escape(word) + r"(?!\w)", re.I)) for i, word in enumerate(words, 1)]
     for f in files:
         name = str(f.relative_to(ROOT))
         if name == OURS or f.suffix not in TEXT:
             continue
         for n, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
-            for what, pattern in PATTERNS.items():
-                if re.search(pattern, line):
+            for what, pattern in patterns + listed:
+                if pattern.search(line):
                     yield f"{name}:{n}: {what}"
-            for i, word in enumerate(words, 1):
-                if re.search(r"(?<!\w)" + re.escape(word) + r"(?!\w)", line, re.I):
-                    yield f"{name}:{n}: word {i} of the private list"
 
 
 def anchor(heading):
     return re.sub(r"[^\w\- ]", "", heading.strip().lower()).replace(" ", "-")
+
+
+@lru_cache(maxsize=None)
+def anchors(path):
+    """The heading links a Markdown file offers; read once, however many links point into it."""
+    return {anchor(h) for h in re.findall(r"^#+ (.+)$", path.read_text(encoding="utf-8"), re.M)}
 
 
 def broken(files):
@@ -62,8 +68,7 @@ def broken(files):
             if target not in known:
                 yield f"{f.relative_to(ROOT)}: broken link {link}"
             elif part and target.suffix == ".md":
-                heads = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf-8"), re.M)
-                if part not in {anchor(h) for h in heads}:
+                if part not in anchors(target):
                     yield f"{f.relative_to(ROOT)}: no heading for {link}"
 
 

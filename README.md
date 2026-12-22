@@ -86,7 +86,7 @@ Both pictures show sample data.
 | Where | What |
 |---|---|
 | [`demo/`](demo/) | The runnable model: routing, hand-offs, backup models, the permission gate, approvals and live events. 37 tests |
-| [`components/mac-guard/`](components/mac-guard/) | A real piece of the live system: it keeps the machine standing. 18 tests |
+| [`components/mac-guard/`](components/mac-guard/) | A real piece of the live system: it keeps the machine standing. 20 tests |
 | [`docs/architecture.md`](docs/architecture.md) | The path of one question, and the layers |
 | [`docs/agents.md`](docs/agents.md) | The team, hand-offs, and the unfiltered one |
 | [`docs/models.md`](docs/models.md) | Which model answers, what happens when it is down, and every comparison |

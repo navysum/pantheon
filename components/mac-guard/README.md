@@ -8,7 +8,7 @@ This is the program that runs on my machine, with my paths and my messaging repl
 
 ```bash
 python3 mac_guard.py --status            # one look, changes nothing (macOS)
-python3 -m unittest test_mac_guard       # 18 tests, on any system; they touch nothing real
+python3 -m unittest test_mac_guard       # 20 tests, on any system; they touch nothing real
 ```
 
 The settings are at the top of [`mac_guard.py`](mac_guard.py). The limits are chosen for 16 GB of memory.

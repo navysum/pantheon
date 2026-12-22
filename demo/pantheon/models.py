@@ -80,7 +80,11 @@ def think(agent, turn):
 
 def _and(items):
     items = list(items)
-    return items[0] if len(items) == 1 else ", ".join(items[:-1]) + " and " + items[-1] if items else "nothing"
+    if not items:
+        return "nothing"
+    if len(items) == 1:
+        return items[0]
+    return ", ".join(items[:-1]) + " and " + items[-1]
 
 
 def _atlas(turn, q, refusal):
@@ -101,7 +105,11 @@ def _atlas(turn, q, refusal):
     m = re.search(r"add (?:a |the )?task:? (.+)", turn.question, re.I)
     if m:
         made = turn.got("add_task")
-        return Say(f"Added: {made['title']}.") if made else Say(f"I didn't add it: {refusal}.") if refusal else Call("add_task", {"title": m.group(1).strip(" .")})
+        if made:
+            return Say(f"Added: {made['title']}.")
+        if refusal:
+            return Say(f"I didn't add it: {refusal}.")
+        return Call("add_task", {"title": m.group(1).strip(" .")})
     if re.search(r"\b(complete|finish|tick off|mark)\b.*\b(all|every\w*)\b", q):
         tasks = turn.got("list_tasks")
         if tasks is None:
@@ -113,7 +121,11 @@ def _atlas(turn, q, refusal):
     m = re.search(r"\brun (?:the command )?[`'\"]?(.+?)[`'\"]?$", turn.question, re.I)
     if m:
         ran = turn.got("run_command")
-        return Say(f"Done. Output: {ran['output']}") if ran else Say(f"I didn't run it: {refusal}.") if refusal else Call("run_command", {"command": m.group(1)})
+        if ran:
+            return Say(f"Done. Output: {ran['output']}")
+        if refusal:
+            return Say(f"I didn't run it: {refusal}.")
+        return Call("run_command", {"command": m.group(1)})
     if re.search(r"\b(notes?|remember|wrote|write down|why did i)\b", q):
         found = turn.got("search_notes")
         if found is None:
@@ -172,7 +184,11 @@ def _sisyphus(turn, q, refusal):
     m = re.search(r"restart (?:the )?([\w-]+)", q)
     if m:
         ok = turn.got("restart_service")
-        return Say(f"{ok['service']} is running again.") if ok else Say(f"I didn't restart it. {refusal}") if refusal else Call("restart_service", {"name": m.group(1)})
+        if ok:
+            return Say(f"{ok['service']} is running again.")
+        if refusal:
+            return Say(f"I didn't restart it. {refusal}")
+        return Call("restart_service", {"name": m.group(1)})
     s = turn.got("system_status")
     if s is None:
         return Call("system_status")

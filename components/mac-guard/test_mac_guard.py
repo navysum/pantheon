@@ -99,6 +99,20 @@ class Disk(unittest.TestCase):
         self.assertIn("7 GB", mac.said[1])
 
 
+class Reading(unittest.TestCase):
+    def test_a_look_asks_ollama_and_the_voice_once_each(self):
+        class Counting(Fake):
+            asked = {"models": 0, "voice": 0}
+
+            def models(self): self.asked["models"] += 1; return super().models()
+            def voice(self): self.asked["voice"] += 1; return super().voice()
+
+        # swap in use and the disk nearly full is the case that used to ask twice
+        mac = Counting(p=1, swap=5 * GB, free=3 * GB, m=[model("gemma", 7.7)], v="ready")
+        g.Guard(mac).memory()
+        self.assertEqual(Counting.asked, {"models": 1, "voice": 1})
+
+
 class Docker(unittest.TestCase):
     def run_checks(self, mac, n, guard=None):
         guard = guard or g.Guard(mac)
@@ -141,6 +155,16 @@ class Docker(unittest.TestCase):
         self.run_checks(mac, 2, guard)
         self.assertEqual(len(mac.did), 4)
         self.assertIn("working again", mac.said[-1])
+
+    def test_only_the_full_disk_message_promises_a_restart(self):
+        full = Fake(d=False, free=2 * GB)
+        self.run_checks(full, 3)
+        tried = Fake(d=False, revives=False)
+        self.run_checks(tried, 20)
+        self.assertIn("I'll restart it myself", full.said[0])
+        self.assertIn("Clear some space", full.said[0])
+        self.assertNotIn("restart it myself", tried.said[-1])
+        self.assertIn("proper look", tried.said[-1])
 
     def test_docker_quit_on_purpose_stays_off(self):
         mac = Fake(d=False, wanted=False)

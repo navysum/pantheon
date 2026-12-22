@@ -161,14 +161,15 @@ class Guard:
         self.gave_up = False
 
     # ---- memory
-    def strained(self) -> bool:
+    def strained(self, models: list, voice: str) -> bool:
+        """`models` and `voice` are this look's one reading of what is loaded, so a look asks Ollama and the voice once each."""
         pressure, swap = self.mac.pressure(), self.mac.swap_used()
         return (pressure >= CRITICAL_PRESSURE or (pressure >= 2 and swap >= SWAP_HEAVY)
-                or (swap >= SWAP_NO_ROOM and self.mac.disk_free() < DISK_NO_ROOM and bool(self.mac.models() or self.mac.voice() == "ready")))
+                or (swap >= SWAP_NO_ROOM and self.mac.disk_free() < DISK_NO_ROOM and bool(models or voice == "ready")))
 
     def memory(self) -> None:
-        self.critical = self.critical + 1 if self.strained() else 0
         models, voice = self.mac.models(), self.mac.voice()
+        self.critical = self.critical + 1 if self.strained(models, voice) else 0
         if self.critical >= 2:
             gone = [m["name"] for m in models]
             for name in gone:
@@ -230,9 +231,9 @@ class Guard:
             return      # already said so; it gets another go once there is real room on the disk and the old tries are behind it
         self.gave_up = False
         if free < DISK_CRITICAL:
-            why = "the disk is nearly full, so restarting it would only fail again. Clear some space"
+            why, will_return = "the disk is nearly full, so restarting it would only fail again. Clear some space", True
         elif len(self.restarts) >= DOCKER_TRIES:
-            why = f"I have restarted it {DOCKER_TRIES} times in six hours, so it needs a proper look. I'll try again later"
+            why, will_return = f"I have restarted it {DOCKER_TRIES} times in six hours, so it needs a proper look. I'll try again later", False
         else:
             self.restarts.append(now)
             log("restarting Docker")
@@ -244,8 +245,8 @@ class Guard:
                 log("Docker still does not answer after a restart")
             return
         self.gave_up = True
-        self.mac.tell(f"🛑 Docker is down and I am leaving it: {why}. Everything in a container is off until then. "
-                      "I'll restart it myself once that changes." if "disk" in why else f"🛑 Docker is down and I am leaving it: {why}.")
+        text = f"🛑 Docker is down and I am leaving it: {why}."
+        self.mac.tell(text + " Everything in a container is off until then. I'll restart it myself once that changes." if will_return else text)
 
 
 def main() -> int:
