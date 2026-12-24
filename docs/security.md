@@ -52,7 +52,7 @@ Asked too often, a person stops reading. I replayed two weeks of Atlas's real to
 
 ## Keeping data at home
 
-- No public ports. Private network only.
+- No public ports for the dashboards, the agents or my files. Private network only.
 - Narrow keys. The widget's key opens one read-only page. An agent's key opens the handful of calls its tools make.
 - The unfiltered agent never uses a cloud model himself. Asked directly, the question never leaves the machine.
 - The shared long-term memory strips keys and card numbers before it stores anything.

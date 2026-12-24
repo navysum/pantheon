@@ -43,7 +43,7 @@ A model that never refuses should never be able to act. Momus can talk, and only
 
 ### 9. Private network only
 
-No public ports, so no login page on the internet.
+The dashboards and agents have no public ports, so no login page on the internet.
 **Gave up:** opening anything from a borrowed computer. **Gained:** a whole category of attack I do not have to think about.
 
 ### 10. Rules for a test are fixed before the data

@@ -48,7 +48,7 @@ The migration taught me something about supervisors. I stopped the old processes
 
 ## Where it runs
 
-Nothing is reachable from the public internet. A private network (Tailscale) publishes a few of them to my own devices. If a phone is not on that network, there is no login page to attack.
+My dashboards, agents and files are not reachable from the public internet. A private network (Tailscale) publishes a few of them to my own devices. If a phone is not on that network, there is no login page to attack.
 
 The machine has 16 GB of memory, which is the constraint that shapes most of the design: see [the day two models tried to share it](incidents/2026-12-21-two-models-one-mac.md).
 
