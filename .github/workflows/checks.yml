@@ -5,7 +5,7 @@ permissions:
 jobs:
   test:
     if: ${{ !github.event.repository.private }}     # runs once the repository is public, where it costs nothing
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04     # the newest one that still offers Python 3.9
     timeout-minutes: 10
     strategy:
       matrix:
